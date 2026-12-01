@@ -1,33 +1,33 @@
-# 🚀 BookIt SaaS - Documentación de la API RESTful (v1)
+# BookIt SaaS - RESTful API Documentation (v1)
 
-Esta API está diseñada para ser consumida tanto por la aplicación móvil (**Ionic**) como por la aplicación web (**Vue 3**).
+This API is designed to be consumed by both the mobile application (**Ionic**) and the web application (**Vue 3**).
 
-- **URL Base:** `http://localhost:8000/api/v1` (o tu virtual host configurado en XAMPP / producción).
-- **Formato de datos:** `JSON` en todas las peticiones y respuestas.
-- **Header recomendado en peticiones:**
+- **Base URL:** `http://localhost:8000/api/v1` (or your configured XAMPP virtual host / production environment).
+- **Data Format:** `JSON` for all requests and responses.
+- **Recommended Request Headers:**
   ```http
   Accept: application/json
   Content-Type: application/json
   ```
-- **Autenticación:** Laravel Sanctum mediante Bearer Token:
+- **Authentication:** Laravel Sanctum using Bearer Tokens:
   ```http
-  Authorization: Bearer <TU_TOKEN_SANCTUM>
+  Authorization: Bearer <YOUR_SANCTUM_TOKEN>
   ```
 
 ---
 
-## 📦 Estructura Estándar de Respuesta
+## Standard Response Structure
 
-### Éxito (`200 OK` / `201 Created`):
+### Success (`200 OK` / `201 Created`):
 ```json
 {
   "success": true,
-  "message": "Operación exitosa (opcional)",
+  "message": "Operation successful (optional)",
   "data": { ... }
 }
 ```
 
-### Error de Validación (`422 Unprocessable Entity`):
+### Validation Error (`422 Unprocessable Entity`):
 ```json
 {
   "success": false,
@@ -40,18 +40,19 @@ Esta API está diseñada para ser consumida tanto por la aplicación móvil (**I
 
 ---
 
-## 🔐 1. Autenticación (`/api/v1/auth`)
+## 1. Authentication (`/api/v1/auth`)
 
-| Método | Endpoint | Autenticación | Descripción |
+| Method | Endpoint | Authentication | Description |
 |---|---|---|---|
-| `POST` | `/auth/register` | Pública | Registro de nuevo cliente |
-| `POST` | `/auth/login` | Pública | Inicio de sesión (obtiene Bearer Token) |
-| `GET` | `/auth/me` | Requerida | Datos del usuario autenticado + negocio asignado |
-| `PUT` | `/auth/profile` | Requerida | Actualizar datos del perfil |
-| `POST` | `/auth/logout` | Requerida | Cierra sesión y revoca el token |
+| `POST` | `/auth/register` | Public | Register a new customer |
+| `POST` | `/auth/login` | Public | Sign in and obtain a Bearer Token |
+| `GET` | `/auth/me` | Required | Get authenticated user information and assigned business |
+| `PUT` | `/auth/profile` | Required | Update user profile information |
+| `POST` | `/auth/logout` | Required | Sign out and revoke the current token |
 
 ### `POST /auth/register`
-**Body:**
+
+**Request Body:**
 ```json
 {
   "name": "Juan Perez",
@@ -62,14 +63,16 @@ Esta API está diseñada para ser consumida tanto por la aplicación móvil (**I
 ```
 
 ### `POST /auth/login`
-**Body:**
+
+**Request Body:**
 ```json
 {
   "email": "juan@example.com",
   "password": "password123"
 }
 ```
-**Respuesta:**
+
+**Response:**
 ```json
 {
   "success": true,
@@ -79,7 +82,7 @@ Esta API está diseñada para ser consumida tanto por la aplicación móvil (**I
       "id": 1,
       "name": "Juan Perez",
       "email": "juan@example.com",
-      "role": "client", // "client" | "admin_business" | "super_admin"
+      "role": "client",
       "business_id": null
     },
     "token": "1|abcdef123456...",
@@ -88,20 +91,24 @@ Esta API está diseñada para ser consumida tanto por la aplicación móvil (**I
 }
 ```
 
+The `role` field accepts the following values: `client`, `admin_business`, and `super_admin`.
+
 ---
 
-## 🏢 2. Catálogo Público & Disponibilidad (`/api/v1/businesses`)
+## 2. Public Business Catalog & Availability (`/api/v1/businesses`)
 
-| Método | Endpoint | Autenticación | Descripción |
+| Method | Endpoint | Authentication | Description |
 |---|---|---|---|
-| `GET` | `/businesses` | Pública | Listar comercios (soporta `?search=texto`) |
-| `GET` | `/businesses/{slug}` | Pública | Detalle de un comercio, sus servicios y horarios |
-| `GET` | `/businesses/{slug}/services` | Pública | Servicios activos del comercio |
-| `GET` | `/businesses/{slug}/hours` | Pública | Horarios semanales de atención |
-| `GET` | `/businesses/{slug}/availability?date=YYYY-MM-DD` | Pública | Horarios y slots disponibles para una fecha |
+| `GET` | `/businesses` | Public | List businesses (supports `?search=text`) |
+| `GET` | `/businesses/{slug}` | Public | Retrieve business details, services, and operating hours |
+| `GET` | `/businesses/{slug}/services` | Public | Retrieve active services offered by a business |
+| `GET` | `/businesses/{slug}/hours` | Public | Retrieve weekly operating hours |
+| `GET` | `/businesses/{slug}/availability?date=YYYY-MM-DD` | Public | Retrieve available time slots for a specific date |
 
 ### `GET /businesses/{slug}/availability?date=2026-11-02`
-Permite a Ionic y Vue renderizar directamente la cuadrícula de botones de horarios libres:
+
+This endpoint allows Ionic and Vue to directly render a grid of available time-slot buttons:
+
 ```json
 {
   "success": true,
@@ -119,70 +126,79 @@ Permite a Ionic y Vue renderizar directamente la cuadrícula de botones de horar
 
 ---
 
-## 📅 3. Citas de Clientes (`/api/v1`)
+## 3. Customer Appointments (`/api/v1`)
 
-| Método | Endpoint | Autenticación | Descripción |
+| Method | Endpoint | Authentication | Description |
 |---|---|---|---|
-| `GET` | `/my-appointments` | Requerida | Historial de citas del usuario autenticado |
-| `POST` | `/appointments` | Requerida | Reservar una nueva cita con validaciones SaaS |
-| `GET` | `/appointments/{id}` | Requerida | Ver detalle de una cita propia |
-| `PATCH` | `/appointments/{id}/cancel` | Requerida | Cancelar una cita propia |
+| `GET` | `/my-appointments` | Required | Retrieve the authenticated user's appointment history |
+| `POST` | `/appointments` | Required | Book a new appointment with SaaS validation rules |
+| `GET` | `/appointments/{id}` | Required | Retrieve details of an appointment owned by the authenticated user |
+| `PATCH` | `/appointments/{id}/cancel` | Required | Cancel an appointment owned by the authenticated user |
 
 ### `POST /appointments`
-**Body:**
+
+**Request Body:**
 ```json
 {
   "service_id": 1,
   "appointment_time": "2026-11-02 10:00:00",
-  "staff_name": "Asignado por Recepción", // Opcional
-  "notes": "Preferencias de la cita" // Opcional
+  "staff_name": "Asignado por Recepción",
+  "notes": "Preferencias de la cita"
 }
 ```
-*(También acepta `fecha_cita: "2026-11-02"` y `hora_cita: "10:00"` en lugar de `appointment_time`).*
+
+The `staff_name` and `notes` fields are optional.
+
+The endpoint also accepts `fecha_cita: "2026-11-02"` and `hora_cita: "10:00"` instead of `appointment_time`.
 
 ---
 
-## 🏪 4. Panel del Comercio Inquilino (`/api/v1/tenant`)
-> **Requiere:** Token Bearer con rol `admin_business` o `super_admin`.
+## 4. Tenant Business Dashboard (`/api/v1/tenant`)
 
-### Dashboard & Perfil
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/tenant/dashboard` | Métricas operativas (citas totales, confirmadas, hoy, etc.) |
-| `GET` | `/tenant/business` | Obtener datos de su propio negocio y horarios |
-| `PUT` | `/tenant/business` | Actualizar nombre, descripción o imagen |
-| `PUT` | `/tenant/business/hours` | Configurar horarios semanales de atención |
+**Requirements:** Bearer Token with the `admin_business` or `super_admin` role.
 
-### Servicios (CRUD)
-| Método | Endpoint | Descripción |
-|---|---|---|
-| `GET` | `/tenant/services` | Listar servicios propios |
-| `POST` | `/tenant/services` | Crear nuevo servicio |
-| `GET` | `/tenant/services/{id}` | Consultar servicio |
-| `PUT` | `/tenant/services/{id}` | Actualizar servicio |
-| `DELETE` | `/tenant/services/{id}` | Eliminar servicio |
+### Dashboard & Business Profile
 
-### Citas & Calendario
-| Método | Endpoint | Descripción |
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/tenant/appointments` | Listar citas con filtros (`?date=`, `?status=`, etc.) |
-| `GET` | `/tenant/appointments/calendar` | Formato para calendarios FullCalendar / Ionic / Vue |
-| `POST` | `/tenant/appointments` | Agendamiento manual por recepcionista para cliente externo |
-| `PUT` | `/tenant/appointments/{id}` | Modificar cita |
-| `PATCH` | `/tenant/appointments/{id}/status` | Cambiar estado (`confirmed`, `completed`, `cancelled`) |
-| `GET` | `/tenant/appointments/{id}/pdf` | Descarga de comprobante de cita en PDF |
-| `GET` | `/tenant/appointments/report/pdf?periodo=mes` | Descarga de reporte PDF semanal o mensual |
+| `GET` | `/tenant/dashboard` | Retrieve operational metrics (total appointments, confirmed appointments, appointments scheduled for today, etc.) |
+| `GET` | `/tenant/business` | Retrieve the business's own information and operating hours |
+| `PUT` | `/tenant/business` | Update business name, description, or image |
+| `PUT` | `/tenant/business/hours` | Configure weekly operating hours |
+
+### Services (CRUD)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/tenant/services` | List the business's services |
+| `POST` | `/tenant/services` | Create a new service |
+| `GET` | `/tenant/services/{id}` | Retrieve service details |
+| `PUT` | `/tenant/services/{id}` | Update a service |
+| `DELETE` | `/tenant/services/{id}` | Delete a service |
+
+### Appointments & Calendar
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/tenant/appointments` | List appointments with filters (`?date=`, `?status=`, etc.) |
+| `GET` | `/tenant/appointments/calendar` | Retrieve data formatted for FullCalendar, Ionic, and Vue calendars |
+| `POST` | `/tenant/appointments` | Manually schedule an appointment for an external customer through reception |
+| `PUT` | `/tenant/appointments/{id}` | Update an appointment |
+| `PATCH` | `/tenant/appointments/{id}/status` | Change appointment status (`confirmed`, `completed`, `cancelled`) |
+| `GET` | `/tenant/appointments/{id}/pdf` | Download an appointment confirmation PDF |
+| `GET` | `/tenant/appointments/report/pdf?periodo=mes` | Download a weekly or monthly PDF report |
 
 ---
 
-## 👑 5. Consola Maestra Global (`/api/v1/superadmin`)
-> **Requiere:** Token Bearer con rol `super_admin`.
+## 5. Global Super Admin Console (`/api/v1/superadmin`)
 
-| Método | Endpoint | Descripción |
+**Requirements:** Bearer Token with the `super_admin` role.
+
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/superadmin/dashboard` | Métricas globales de la plataforma SaaS |
-| `GET` | `/superadmin/businesses` | Listar todos los comercios del sistema |
-| `POST` | `/superadmin/businesses` | Dar de alta un nuevo negocio y su administrador inicial |
-| `GET` | `/superadmin/businesses/{id}` | Detalle completo de un negocio |
-| `PUT` | `/superadmin/businesses/{id}` | Actualizar negocio |
-| `DELETE` | `/superadmin/businesses/{id}` | Eliminar negocio |
+| `GET` | `/superadmin/dashboard` | Retrieve global SaaS platform metrics |
+| `GET` | `/superadmin/businesses` | List all businesses registered in the system |
+| `POST` | `/superadmin/businesses` | Register a new business and its initial administrator |
+| `GET` | `/superadmin/businesses/{id}` | Retrieve complete business details |
+| `PUT` | `/superadmin/businesses/{id}` | Update business information |
+| `DELETE` | `/superadmin/businesses/{id}` | Delete a business |
